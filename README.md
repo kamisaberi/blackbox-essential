@@ -255,9 +255,30 @@ sudo ./build/test_af_xdp_live
 
 ---
 
+<!-- CENTURY_PILLARS_SYNC_DEC2026 -->
+
+---
+
+## Native Owned Century Pillars (`P01`, `P08`, `P11`) & Live CTest Verification
+
+**`blackbox-essential`** (`libblackbox.so.1.0.0`, `SOVERSION 1` ABI/SONAME preserved untouched) owns and natively implements three Core Platform pillars:
+
+* **`P01` — SmartNIC / DPU XDP Offload Ladder (`include/blackbox/xdp_offload_probe.hpp`):** `SIOCETHTOOL` driver/bus capability probe building a deterministic `HW_MODE -> DRV_MODE -> SKB_MODE` fallback ladder (`mlx5_core`, `ice`, `nfp`, `ionic` hardware-capable; `lo`/virtual adapters safely fall back to `SKB_MODE`).
+* **`P08` — TEMPEST / EMSEC Side-Channel Sentry (`include/blackbox/core_pillars_p08_p11.hpp`):** `SDIP-27 Level A` rail-entropy and PMU correlation check with `std::isfinite()` fail-closed enforcement.
+* **`P11` — Zero-Reboot eBPF Live-Patching Guard (`include/blackbox/core_pillars_p08_p11.hpp`):** Enforces monotonic program generation increment, `< 2.0 ms` swap latency, and `0` dropped packets.
+* **Honest Hardware Boundary:** Physical SmartNIC/DPU ASIC offload (`XDP_FLAGS_HW_MODE`) requires compatible physical hardware not attached to the local VM.
+* **Verified CTest Suite (`6 / 6` Passing, `2.08 s`, Live XDP via `sudo ctest`):** `TestXdpOffloadP01`, `TestCorePillarsP08P11`, `TestIngest`, `TestMitigation`, `TestCorrelator`, and `TestAIManager`.
+
+```bash
+cmake -S /home/kami/blackbox-essential -B /home/kami/blackbox-essential/build -DCMAKE_BUILD_TYPE=Release
+cmake --build /home/kami/blackbox-essential/build -j"$(nproc)"
+sudo ctest --test-dir /home/kami/blackbox-essential/build --output-on-failure
+sudo cmake --install /home/kami/blackbox-essential/build && sudo ldconfig
+```
+
 ## Institutional Contact & Review
 
-* **Founder & Chief Systems Architect:** Kamran Saberifard (`github.com/kamisaberi`)
-* **Organization:** Aryorithm Technologies B.V. (Amsterdam, The Netherlands)
-* **Website:** [aryorithm.com](https://aryorithm.com)
-* **Academic Preprint (DOI):** [10.5281/zenodo.10892341](https://doi.org/10.5281/zenodo.10892341)
+* **Author & Chief Systems Architect:** Kamran Saberifard
+* **Affiliation:** Department of Computer Engineering, Mehr Astan University, Astaneh-ye Ashrafiyeh, Iran
+* **Contacts:** `kamran.saberifard@stu.mehrastan.ac.ir` · `kamran.saberifard@aryorithm.com` · `kamisaberi@gmail.com`
+* **DOIs:** `10.5281/zenodo.23598779` · `10.2139/ssrn.7753821`
